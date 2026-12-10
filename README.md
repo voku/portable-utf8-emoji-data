@@ -1,53 +1,59 @@
 # portable-utf8-emoji-data
 
-Lazy mapping provider for `voku/portable-utf8`.
-PHP >= 7.1; no extensions, runtime downloads, plugins or other dependencies are required.
-This initial development package has no release tags.
+The emoji map for [`voku/portable-utf8`](https://github.com/voku/portable-utf8)
+(`UTF8::emoji_encode()` / `UTF8::emoji_decode()`), as a separate package so that
+applications that do not need it can leave it out.
+
+PHP >= 7.1, no extensions or other dependencies.
 
 ```php
-$map = \Voku\PortableUtf8EmojiData\EmojiMap::load();
+$map = \Voku\PortableUtf8EmojiData\EmojiMap::load(); // ['CHARACTER_GRINNING_FACE' => '😀', ...]
 ```
 
-Returned arrays preserve original keys, values, insertion order and sparse keys. A caller's
-mutations do not affect later loads. Mapping names retain the CHARACTER_ prefix.
-Missing known data raises a clear exception. The library controls its own memoization and
-transliteration/emoji policy; this provider only supplies data. Bootstrap does not load maps.
+The map is sorted by name length (longest first), which is the order in which
+portable-utf8 replaces emoji. `data/emoji.php` is a plain PHP array literal, so with
+OPcache loading it costs no CPU. A caller's changes to the returned array do not affect
+later loads. A damaged installation (missing data file) throws a `RuntimeException`.
 
-## Development installation
+## Leaving the emoji map out
 
-Until a stable version is approved, use an explicit Composer VCS repository and a committed
-application lockfile. The `dev-main` branch alias is `1.0.x-dev`; it is not a published `1.0.0`.
-When exercising the core integration branch's `^1.0` requirement, applications can pin the
-reviewed provider commit as `dev-main#<full-sha> as 1.0.0`. Composer reads branch metadata;
-the lockfile and reviewed manifest are required for reproducible development installations.
+portable-utf8 requires this package, so a normal installation always contains it. An
+application that never encodes emoji can drop it in its root `composer.json`:
 
-Do not use root `replace` as a normal substitute for installation. An application opting out
-of this data through the core library's explicitly documented slim mode deliberately gives
-up affected functionality. It must audit indirect callers and test its workload. The core
-will throw an actionable missing-provider exception when a required path reaches this data.
-Extensions alone do not prove that maps are unnecessary.
+```json
+{
+    "replace": {
+        "voku/portable-utf8-emoji-data": "*"
+    }
+}
+```
 
-## Provenance and reproducible updates
+Without this package:
 
-`PROVENANCE.json` pins upstream `voku/portable-utf8` at `151ece0a42390c49a301c602c9986aa86cd7a9e6`.
-All 1 mapping files were copied byte-for-byte from the compact in-place candidate.
-Original ordered-array contract hashes and raw file hashes are retained in `tests/fixtures`.
-LICENSE-APACHE and LICENSE-GPL preserve the upstream dual license; NOTICE retains attribution.
+- `UTF8::emoji_encode()` and `UTF8::emoji_decode()` throw a `RuntimeException` that names
+  this package; there is no native replacement for the `CHARACTER_*` names.
+- Everything else keeps working. `UTF8::is_html()` and `UTF8::strrev()`, which use the
+  emoji map internally, skip it (`strrev()` keeps emoji intact via `intl` grapheme
+  functions when `intl` is installed).
+
+Only opt out if your application (including its dependencies) does not call
+`emoji_encode()` / `emoji_decode()`.
+
+## Updating the data
+
+`build/data/emoji.php` is the readable source (with the Unicode group comments).
+`data/emoji.php` is generated from it:
 
 ```sh
 composer install
-composer test
-composer check-data
-php build/import.php --source=/path/to/upstream --write
-composer test
+php build/generate.php   # writes data/emoji.php
+composer check-data      # fails if data/emoji.php is outdated
+composer test            # exact key/value/order contract
 ```
 
-Import checks the source Git revision and expected bytes before writing; it never updates
-contract fixtures implicitly. Representation generation remains owned by the pinned upstream
-compact generator for this initial extraction. Future mapping changes require a reviewed
-provenance/fixture update and provider compatibility/versioning decision in this repository;
-the old upstream data paths must not become a second independently maintained source.
+A change to the map changes `tests/fixtures/*.json` on purpose; update them in the same
+review. `PROVENANCE.json` records where the source came from.
 
-CI tests PHP 7.1, 7.4, 8.4 and 8.5, exact arrays, mutation isolation, missing-file guards and
-an exported production archive. Build/test/CI files are excluded from Dist archives. No
-release/tag/publishing automation is installed.
+CI tests PHP 7.1, 7.4, 8.4 and 8.5, the exact array, mutation isolation, the
+missing-file guard and the exported archive. `build/`, `tests/` and CI files are not part
+of the Composer package.

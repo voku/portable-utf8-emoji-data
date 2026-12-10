@@ -2,7 +2,10 @@
 
 namespace Voku\PortableUtf8EmojiData;
 
-/** Ordered mapping names and values; encoding policy remains in portable-utf8. */
+/**
+ * Emoji names and values, sorted by name length (longest first): the order in
+ * which portable-utf8 replaces them. Encoding policy remains in portable-utf8.
+ */
 final class EmojiMap
 {
     /** @return array<string, string> */
