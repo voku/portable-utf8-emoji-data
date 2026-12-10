@@ -41,18 +41,34 @@ if ($check) {
     exit($outdated ? 1 : 0);
 }
 
-\file_put_contents($file, $php);
-
 $expected = [];
 foreach ($names as $name) {
     $expected[$name] = $source[$name];
 }
-if ((include $file) !== $expected) {
-    \fwrite(\STDERR, "data/emoji.php does not round-trip.\n");
+if (!write_verified($file, $php, $expected)) {
+    \fwrite(\STDERR, "data/emoji.php was not written: the generated file does not round-trip.\n");
     exit(1);
 }
 
 echo 'Wrote data/emoji.php (' . \count($expected) . " entries).\n";
+
+/**
+ * Writes to a temporary file next to $file, checks that it loads to $expected,
+ * and only then replaces $file, so a failed or short write never destroys it.
+ *
+ * @param array<array-key, mixed> $expected
+ */
+function write_verified(string $file, string $php, array $expected): bool
+{
+    $tmp = $file . '.tmp';
+    if (\file_put_contents($tmp, $php) !== \strlen($php) || (include $tmp) !== $expected || !\rename($tmp, $file)) {
+        @\unlink($tmp);
+
+        return false;
+    }
+
+    return true;
+}
 
 function export_string(string $value): string
 {

@@ -17,8 +17,10 @@ later loads. A damaged installation (missing data file) throws a `RuntimeExcepti
 
 ## Leaving the emoji map out
 
-portable-utf8 requires this package, so a normal installation always contains it. An
-application that never encodes emoji can drop it in its root `composer.json`:
+Starting with portable-utf8 6.2.0, portable-utf8 requires this package, so a normal
+installation always contains it. An application that never encodes emoji can drop it in its
+root `composer.json`. Older portable-utf8 versions bundle the emoji map themselves and don't
+use this package, so the `replace` entry below has no effect there:
 
 ```json
 {
@@ -33,15 +35,16 @@ Without this package:
 - `UTF8::emoji_encode()` and `UTF8::emoji_decode()` throw a `RuntimeException` that names
   this package; there is no native replacement for the `CHARACTER_*` names.
 - Everything else keeps working. `UTF8::is_html()` and `UTF8::strrev()`, which use the
-  emoji map internally, skip it (`strrev()` keeps emoji intact via `intl` grapheme
-  functions when `intl` is installed).
+  emoji map internally, work without it: `is_html()` recognizes emoji tag names (e.g.
+  `<😃>`) with a character class instead, and `strrev()` keeps emoji intact via `intl`
+  grapheme functions when `intl` is installed.
 
 Only opt out if your application (including its dependencies) does not call
 `emoji_encode()` / `emoji_decode()`.
 
 ## Updating the data
 
-`build/data/emoji.php` is the readable source (with the Unicode group comments).
+`build/data/emoji.php` is the readable source (one entry per line).
 `data/emoji.php` is generated from it:
 
 ```sh
@@ -55,5 +58,5 @@ A change to the map changes `tests/fixtures/*.json` on purpose; update them in t
 review. `PROVENANCE.json` records where the source came from.
 
 CI tests PHP 7.1, 7.4, 8.4 and 8.5, the exact array, mutation isolation, the
-missing-file guard and the exported archive. `build/`, `tests/` and CI files are not part
-of the Composer package.
+missing-file guard and the exported archive. `build/`, `tests/` and CI files are excluded from
+the dist archive that Composer installs by default (`export-ignore`).
