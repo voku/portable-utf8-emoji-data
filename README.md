@@ -10,8 +10,9 @@ PHP >= 7.1, no extensions or other dependencies.
 $map = \Voku\PortableUtf8EmojiData\EmojiMap::load(); // ['CHARACTER_GRINNING_FACE' => '😀', ...]
 ```
 
-The map is sorted by name length (longest first), which is the order in which
-portable-utf8 replaces emoji. `data/emoji.php` is a plain PHP array literal, so with
+The map is sorted by name length (longest first, stable), and the tests keep that order
+fixed. portable-utf8 does not depend on it: it replaces emoji with `strtr()`, which takes the
+longest match at each position. `data/emoji.php` is a plain PHP array literal, so with
 OPcache loading it costs no CPU. A caller's changes to the returned array do not affect
 later loads. A damaged installation (missing data file) throws a `RuntimeException`.
 
