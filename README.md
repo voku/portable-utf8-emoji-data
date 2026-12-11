@@ -15,6 +15,18 @@ portable-utf8 replaces emoji. `data/emoji.php` is a plain PHP array literal, so 
 OPcache loading it costs no CPU. A caller's changes to the returned array do not affect
 later loads. A damaged installation (missing data file) throws a `RuntimeException`.
 
+Since 1.1.0 the package also ships the placeholders that `UTF8::emoji_encode($str, true)`
+uses, precomputed, so portable-utf8 doesn't have to build all 2789 of them on first use:
+
+```php
+$placeholders = \Voku\PortableUtf8EmojiData\EmojiMap::loadReversiblePlaceholders();
+// ['_-_PORTABLE_UTF8_-_937158618_-_816851739_-_8FTU_ELBATROP_-_', ...]: one per name of load(), same order
+```
+
+portable-utf8 owns the placeholder format; `data/emoji_reversible.php` is only a cache of it,
+generated together with `data/emoji.php` and checked against the format in both repositories.
+portable-utf8 uses it when it is there and builds the placeholders itself with 1.0.
+
 ## Leaving the emoji map out
 
 Starting with portable-utf8 6.2.0, portable-utf8 requires this package, so a normal
@@ -45,18 +57,18 @@ Only opt out if your application (including its dependencies) does not call
 ## Updating the data
 
 `build/data/emoji.php` is the readable source (one entry per line).
-`data/emoji.php` is generated from it:
+`data/emoji.php` and `data/emoji_reversible.php` are generated from it:
 
 ```sh
 composer install
-php build/generate.php   # writes data/emoji.php
-composer check-data      # fails if data/emoji.php is outdated
-composer test            # exact key/value/order contract
+php build/generate.php   # writes data/emoji.php and data/emoji_reversible.php
+composer check-data      # fails if a data/ file is outdated
+composer test            # exact key/value/order and placeholder contract
 ```
 
 A change to the map changes `tests/fixtures/*.json` on purpose; update them in the same
 review. `PROVENANCE.json` records where the source came from.
 
-CI tests PHP 7.1, 7.4, 8.4 and 8.5, the exact array, mutation isolation, the
+CI tests PHP 7.1, 7.4, 8.4 and 8.5, the exact arrays, the placeholder format, mutation isolation, the
 missing-file guard and the exported archive. `build/`, `tests/` and CI files are excluded from
 the dist archive that Composer installs by default (`export-ignore`).
