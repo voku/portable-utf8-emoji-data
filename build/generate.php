@@ -9,9 +9,10 @@ declare(strict_types=1);
  * Both outputs are minified plain array literals (OPcache stores them as
  * immutable arrays, so loading them costs no CPU).
  *
- * data/emoji.php is already in the order in which voku/portable-utf8 replaces
- * emoji: longest name first, stable for equal lengths. The runtime therefore
- * never has to sort.
+ * data/emoji.php is sorted by name length: longest name first, stable for
+ * equal lengths. voku/portable-utf8 used this order for str_replace() before
+ * it switched to strtr(), for which the order does not matter; it is kept so
+ * that the output stays deterministic and the same as in 1.0.
  *
  * data/emoji_reversible.php holds, in the same order, the placeholder that
  * voku/portable-utf8 uses for each name in UTF8::emoji_encode($str, true), so

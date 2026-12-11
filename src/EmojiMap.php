@@ -3,8 +3,10 @@
 namespace Voku\PortableUtf8EmojiData;
 
 /**
- * Emoji names and values, sorted by name length (longest first): the order in
- * which portable-utf8 replaces them. Encoding policy remains in portable-utf8.
+ * Emoji names and values, sorted by name length (longest first, stable). The
+ * order is fixed (the contract tests pin it), but portable-utf8 does not depend
+ * on it: it replaces with strtr(), longest match first. Encoding policy remains
+ * in portable-utf8.
  */
 final class EmojiMap
 {
