@@ -30,4 +30,4 @@ jobs:
           cp -R vendor "$RUNNER_TEMP/provider-archive/vendor"
           test ! -d "$RUNNER_TEMP/provider-archive/tests"
           test ! -d "$RUNNER_TEMP/provider-archive/build"
-          php -n -r 'require $argv[1] . "/vendor/autoload.php"; $map = \Voku\PortableUtf8EmojiData\EmojiMap::load(); if (!is_array($map) || count($map) === 0) {exit(1);}' "$RUNNER_TEMP/provider-archive"
+          php -n -r 'require $argv[1] . "/vendor/autoload.php"; $map = \Voku\PortableUtf8EmojiData\EmojiMap::load(); $placeholders = \Voku\PortableUtf8EmojiData\EmojiMap::loadReversiblePlaceholders(); if (!is_array($map) || count($map) === 0 || count($placeholders) !== count($map)) {exit(1);}' "$RUNNER_TEMP/provider-archive"

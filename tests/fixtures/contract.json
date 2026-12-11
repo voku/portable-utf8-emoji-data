@@ -2,5 +2,9 @@
     "emoji.php": {
         "sha256": "8c751e39c5aa7d8d617bef9816b0b4b3833039e2b09ac9a37485bf0d801db626",
         "entries": 2789
+    },
+    "emoji_reversible.php": {
+        "sha256": "43b8aa37515515e8293f6b4bf06444d823aa0eb1a7af9479ded6b7201e8b43b6",
+        "entries": 2789
     }
 }
