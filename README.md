@@ -30,7 +30,7 @@ portable-utf8 uses it when it is there and builds the placeholders itself with 1
 
 ## Leaving the emoji map out
 
-Starting with portable-utf8 6.2.0, portable-utf8 requires this package, so a normal
+Starting with portable-utf8 7.0.0, portable-utf8 requires this package, so a normal
 installation always contains it. An application that never encodes emoji can drop it in its
 root `composer.json`. Older portable-utf8 versions bundle the emoji map themselves and don't
 use this package, so the `replace` entry below has no effect there:
